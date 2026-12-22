@@ -3,15 +3,15 @@
   import { saveSettings, settings, type InputMode } from '../lib/settings.svelte';
   import Icon from './Icon.svelte';
 
-  const MODES: InputMode[] = ['keypad', 'board', 'number'];
+  let { modes, current }: { modes: InputMode[]; current: InputMode } = $props();
 </script>
 
 <div role="group" aria-label={t.input.label}>
-  {#each MODES as mode (mode)}
+  {#each modes as mode (mode)}
     <button
       aria-label={t.input[mode]}
       title={t.input[mode]}
-      aria-pressed={settings.inputMode === mode}
+      aria-pressed={current === mode}
       onclick={() => {
         settings.inputMode = mode;
         saveSettings();
@@ -25,6 +25,7 @@
 <style>
   div {
     display: flex;
+    flex: none;
   }
 
   button {

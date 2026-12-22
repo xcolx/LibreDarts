@@ -1,9 +1,22 @@
 <script lang="ts">
   import { BOARD_ORDER, BULL, MISS, OUTER_BULL, dartLabel, type Dart, type Multiplier } from '../lib/darts';
   import { t } from '../lib/i18n';
+  import type { Mark } from '../lib/modes/mode';
   import Icon from './Icon.svelte';
 
-  let { onthrow, onundo, canUndo }: { onthrow: (dart: Dart) => void; onundo: () => void; canUndo: boolean } = $props();
+  interface Props {
+    onthrow: (dart: Dart) => void;
+    onundo: () => void;
+    canUndo: boolean;
+    marks: Mark[];
+  }
+
+  let { onthrow, onundo, canUndo, marks }: Props = $props();
+
+  const markOf = (dart: Dart) =>
+    marks.find(
+      (mark) => mark.number === dart.number && (!mark.multipliers || mark.multipliers.includes(dart.multiplier)),
+    );
 
   // Radii out of 100. The double and treble rings are wider than on a real board, so they are easier to tap.
   const R = { bull: 6, outer: 13, trebleIn: 46, trebleOut: 56, doubleIn: 76, doubleOut: 86, numbers: 93 };
@@ -44,9 +57,11 @@
 </script>
 
 {#snippet area(dart: Dart, label: string, color: string, path: string)}
+  {const mark = $derived(markOf(dart))}
   <!-- The keypad offers the same input with full keyboard support. -->
   <path
-    class={color}
+    class={[color, { dimmed: marks.length && !mark && dart.number }]}
+    style:fill={mark?.color}
     d={path}
     role="button"
     tabindex="-1"
@@ -122,6 +137,11 @@
     fill: #1f9d61;
   }
 
+  /* Marked segments stand out because the others step back. */
+  .dimmed {
+    fill-opacity: 0.45;
+  }
+
   @media (hover: hover) {
     path:not(.surround):hover {
       filter: brightness(1.18);
@@ -129,7 +149,7 @@
   }
 
   path:not(.surround):active {
-    fill: #ffd54a;
+    fill: #ffd54a !important;
   }
 
   text {

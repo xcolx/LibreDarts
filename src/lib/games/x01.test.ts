@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { BULL, MISS, dartLabel, dartScore, type Dart, type Multiplier } from '../darts';
 import { canFinishWith, findCheckout } from './checkout';
-import { average, checkTotal, isPossibleTotal, liveRemaining, replay, type X01Config, type X01Input } from './x01';
+import { average, checkTotal, isPossibleTotal, liveRemaining, replay, type X01Config, type Input } from './x01';
 
 const base: X01Config = { start: 501, inRule: 'straight', outRule: 'double', legs: 1, sets: 1 };
-const dart = (number: number, multiplier: Multiplier = 1): X01Input => ({ type: 'dart', dart: { number, multiplier } });
-const total = (points: number, darts = 3): X01Input => ({ type: 'total', points, darts });
-const miss: X01Input = { type: 'dart', dart: MISS };
-const run = (config: Partial<X01Config>, players: number, inputs: X01Input[]) =>
+const dart = (number: number, multiplier: Multiplier = 1): Input => ({ type: 'dart', dart: { number, multiplier } });
+const total = (points: number, darts = 3): Input => ({ type: 'total', points, darts });
+const miss: Input = { type: 'dart', dart: MISS };
+const run = (config: Partial<X01Config>, players: number, inputs: Input[]) =>
   replay({ ...base, ...config }, players, inputs);
 
 describe('x01', () => {
@@ -26,7 +26,7 @@ describe('x01', () => {
     ['leaving one', [total(81), dart(19)], 20],
     ['reaching zero without a double', [total(81), dart(20)], 20],
   ])('busts when %s', (_, inputs, remaining) => {
-    const state = run({ start: 101 }, 1, inputs as X01Input[]);
+    const state = run({ start: 101 }, 1, inputs as Input[]);
     expect(state.event).toEqual({ type: 'bust', player: 0 });
     expect(state.players[0]!.remaining).toBe(remaining);
     expect(state.visit).toEqual([]);

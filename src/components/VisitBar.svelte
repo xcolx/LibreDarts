@@ -1,38 +1,37 @@
 <script lang="ts">
-  import { dartLabel } from '../lib/darts';
-  import { visitPoints, type X01State } from '../lib/games/x01';
-  import { t } from '../lib/i18n';
-  import type { Player } from '../lib/players.svelte';
+  import { dartLabel, type Dart } from '../lib/darts';
 
   interface Props {
-    players: Player[];
-    state: X01State;
-    /** Digits typed on the number pad, shown instead of the points of the darts. */
-    typed: string;
-    /** Why the last entered number was not accepted. */
-    error: string;
+    darts: Dart[];
+    /** Large value on the right, usually the points of this visit. */
+    score: string | number;
+    /** Line above the darts. */
+    note: string;
+    /** Highlights the note, for example after a bust. */
+    alert?: boolean;
+    /** Small text above the large value. */
+    scoreLabel?: string;
+    /** Highlights the score while it is being typed. */
+    typing?: boolean;
   }
 
-  let { players, state, typed, error }: Props = $props();
-
-  const isIn = $derived(
-    state.players[state.current]!.isIn || state.visit.some((dart) => dart.multiplier === 2 && dart.number > 0),
-  );
-  const bust = $derived(state.event?.type === 'bust' ? t.x01.bust(players[state.event.player]!.name) : '');
-  const note = $derived(
-    error || bust || (isIn ? t.x01.toThrow(players[state.current]!.name) : t.x01.needsDouble),
-  );
+  let { darts, score, note, alert = false, scoreLabel, typing = false }: Props = $props();
 </script>
 
 <div class="bar">
-  <p class={{ note: true, alert: error || bust }} aria-live="polite">{note}</p>
+  <p aria-live="polite">
+    <span class={{ alert }}>{note}</span>
+  </p>
   <ol>
     {#each [0, 1, 2] as index (index)}
-      {const dart = $derived(state.visit[index])}
+      {const dart = $derived(darts[index])}
       <li>{dart ? dartLabel(dart) : ''}</li>
     {/each}
   </ol>
-  <output class={{ typing: typed }} aria-label={t.x01.visit}>{typed || visitPoints(state)}</output>
+  <div class="value">
+    {#if scoreLabel}<span>{scoreLabel}</span>{/if}
+    <output class={{ typing, long: String(score).length > 3 }}>{score}</output>
+  </div>
 </div>
 
 <style>
@@ -44,10 +43,13 @@
     padding: 10px 16px 12px;
   }
 
-  .note {
+  p {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  span {
     color: var(--muted);
     font-size: 0.9375rem;
     font-weight: 600;
@@ -84,13 +86,21 @@
     background: none;
   }
 
-  output {
+  .value {
     grid-column: 2;
     grid-row: 1 / span 2;
-    min-width: 3ch;
+    display: grid;
+    min-width: clamp(6.5rem, 34cqw, 12rem);
     text-align: right;
+  }
+
+  output {
     font: 700 clamp(4.25rem, 24cqw, 8.5rem) / 0.9 var(--font-display);
     font-variant-numeric: tabular-nums;
+  }
+
+  .long {
+    font-size: clamp(2.5rem, 14cqw, 5rem);
   }
 
   .typing {

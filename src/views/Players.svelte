@@ -5,12 +5,13 @@
   import Icon from '../components/Icon.svelte';
   import { t } from '../lib/i18n';
   import { players, type Player } from '../lib/players.svelte';
+  import { isModeId } from '../lib/modes';
   import { router } from '../lib/router.svelte';
 
   let removing = $state<Player | null>(null);
 </script>
 
-<BackLink to={router.previous === 'x01' ? 'x01' : 'home'} />
+<BackLink to={router.previous === 'x01' || isModeId(router.previous) ? router.previous : 'home'} />
 <h1>{t.players.title}</h1>
 <p class="about">{t.players.about}</p>
 

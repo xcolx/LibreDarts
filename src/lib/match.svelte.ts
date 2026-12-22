@@ -1,31 +1,61 @@
-import { replay, type X01Config, type X01Input } from './games/x01';
+import { replay, type Input, type X01Config } from './games/x01';
+import { t } from './i18n';
+import { isModeId, modes, type ModeId } from './modes';
+import { isConfigOf, replayMode, type Config } from './modes/mode';
 import { isPlayerList, type Player } from './players.svelte';
 import { isX01Config } from './settings.svelte';
 import { isObject, load, save } from './storage';
 
-/** The game in progress. Players are copied, so deleting one does not affect it. */
-export interface Match {
+interface MatchData {
+  /** Players are copied, so deleting one does not affect the game. */
+  players: Player[];
+  inputs: Input[];
+}
+
+export interface X01Match extends MatchData {
   game: 'x01';
   config: X01Config;
-  players: Player[];
-  inputs: X01Input[];
+}
+
+export interface ModeMatch extends MatchData {
+  game: ModeId;
+  config: Config;
+}
+
+export type Match = X01Match | ModeMatch;
+
+function isInput(value: unknown): value is Input {
+  if (!isObject(value)) return false;
+  return value.type === 'total' || (value.type === 'dart' && isObject(value.dart));
 }
 
 function isMatch(value: unknown): value is Match {
   return (
     isObject(value) &&
-    value.game === 'x01' &&
-    isX01Config(value.config) &&
+    (value.game === 'x01'
+      ? isX01Config(value.config)
+      : isModeId(value.game) && isConfigOf(modes[value.game].defaults, value.config)) &&
     isPlayerList(value.players) &&
     value.players.length > 0 &&
     Array.isArray(value.inputs) &&
-    value.inputs.every((input) => isObject(input) && (input.type === 'total' || (input.type === 'dart' && isObject(input.dart))))
+    value.inputs.every(isInput)
   );
+}
+
+function isFinished(match: Match): boolean {
+  const { players, inputs } = match;
+  if (match.game === 'x01') return replay(match.config, players.length, inputs).winner !== null;
+  return replayMode(modes[match.game], match.config, players.length, inputs).finished;
 }
 
 const store = $state<{ match: Match | null }>({
   match: load<Match | null>('match', null, (value): value is Match | null => value === null || isMatch(value)),
 });
+
+function start(match: Match): void {
+  store.match = match;
+  save('match', match);
+}
 
 export const match = {
   get current(): Match | null {
@@ -33,16 +63,21 @@ export const match = {
   },
 
   get isUnfinished(): boolean {
-    const { match } = store;
-    return !!match && replay(match.config, match.players.length, match.inputs).winner === null;
+    return !!store.match && !isFinished(store.match);
   },
 
-  start(config: X01Config, players: Player[]): void {
-    store.match = { game: 'x01', config: { ...config }, players: players.map((player) => ({ ...player })), inputs: [] };
-    save('match', store.match);
+  startX01(config: X01Config, players: readonly Player[]): void {
+    start({ game: 'x01', config: { ...config }, players: players.map((player) => ({ ...player })), inputs: [] });
   },
 
-  add(input: X01Input): void {
+  /** Practice modes are started without players. */
+  startMode(game: ModeId, config: Config, players: readonly Player[]): void {
+    const chosen = players.length ? players.map((player) => ({ ...player })) : [{ id: 'you', name: t.common.you }];
+    const copy = $state.snapshot(config) as Config;
+    start({ game, config: modes[game].prepare?.(copy, chosen.length) ?? copy, players: chosen, inputs: [] });
+  },
+
+  add(input: Input): void {
     store.match?.inputs.push(input);
     save('match', store.match);
   },

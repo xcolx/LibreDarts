@@ -17,7 +17,7 @@ export interface X01Config {
  * One thing the user entered. A match is stored as its list of inputs and the
  * state is always replayed from them, so undo simply removes the last input.
  */
-export type X01Input =
+export type Input =
   | { type: 'dart'; dart: Dart }
   /** Total of a whole visit. `darts` is how many were thrown, below 3 only when finishing. */
   | { type: 'total'; points: number; darts: number; bust?: boolean };
@@ -101,7 +101,7 @@ export function createState(config: X01Config, playerCount: number): X01State {
   };
 }
 
-export function replay(config: X01Config, playerCount: number, inputs: readonly X01Input[]): X01State {
+export function replay(config: X01Config, playerCount: number, inputs: readonly Input[]): X01State {
   const state = createState(config, playerCount);
   for (const input of inputs) apply(state, config, input);
   return state;
@@ -149,7 +149,7 @@ function isBust(rest: number, rule: OutRule): boolean {
   return rest < 0 || (rest === 1 && rule !== 'straight');
 }
 
-function apply(state: X01State, config: X01Config, input: X01Input): void {
+function apply(state: X01State, config: X01Config, input: Input): void {
   if (state.winner !== null) return;
   state.event = null;
   const player = state.players[state.current]!;

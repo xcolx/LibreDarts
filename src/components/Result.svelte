@@ -1,46 +1,50 @@
 <script lang="ts">
-  import { average, type X01Config, type X01State } from '../lib/games/x01';
   import { t } from '../lib/i18n';
+  import type { ResultRow } from '../lib/modes/mode';
   import type { Player } from '../lib/players.svelte';
   import { href } from '../lib/router.svelte';
+  import type { Sheet } from './History.svelte';
+  import HistoryButton from './HistoryButton.svelte';
   import Icon from './Icon.svelte';
 
   interface Props {
-    config: X01Config;
     players: Player[];
-    state: X01State;
+    /** One player, several for a draw, or none for practice modes. */
+    winners: number[];
+    rows: ResultRow[];
+    sheets: Sheet[];
     onagain: () => void;
     onundo: () => void;
-    onhistory: () => void;
   }
 
-  let { config, players, state, onagain, onundo, onhistory }: Props = $props();
+  let { players, winners, rows, sheets, onagain, onundo }: Props = $props();
 
-  const rows = $derived([
-    ...(config.sets > 1 ? [{ label: t.x01.setsShort, values: state.players.map((p) => p.sets) }] : []),
-    ...(config.sets === 1 && config.legs > 1 ? [{ label: t.x01.legsShort, values: state.players.map((p) => p.legs) }] : []),
-    { label: t.x01.statAverage, values: state.players.map((p) => average(p).toFixed(1)) },
-    { label: t.x01.statBestVisit, values: state.players.map((p) => p.bestVisit) },
-    { label: t.x01.statBestFinish, values: state.players.map((p) => p.bestFinish || '–') },
-    { label: t.x01.stat180, values: state.players.map((p) => p.count180) },
-    { label: t.x01.statDarts, values: state.players.map((p) => p.darts) },
-  ]);
+  const names = $derived(winners.map((index) => players[index]!.name));
+  const title = $derived(
+    players.length === 1 || !names.length
+      ? t.play.finished
+      : names.length === 1
+        ? t.play.won(names[0]!)
+        : t.play.draw(names.join(', ')),
+  );
 </script>
 
 <main>
-  <h1>{t.x01.wonMatch(players[state.winner!]!.name)}</h1>
+  <h1>{title}</h1>
 
   <div class="table">
     <table>
-      <caption class="sr-only">{t.x01.stats}</caption>
-      <thead>
-        <tr>
-          <td></td>
-          {#each players as player, index (player.id)}
-            <th scope="col" class={{ winner: index === state.winner }}>{player.name}</th>
-          {/each}
-        </tr>
-      </thead>
+      <caption class="sr-only">{t.play.stats}</caption>
+      {#if players.length > 1}
+        <thead>
+          <tr>
+            <td></td>
+            {#each players as player, index (player.id)}
+              <th scope="col" class={{ winner: winners.includes(index) }}>{player.name}</th>
+            {/each}
+          </tr>
+        </thead>
+      {/if}
       <tbody>
         {#each rows as row (row.label)}
           <tr>
@@ -53,8 +57,8 @@
   </div>
 
   <div class="actions">
-    <button class="button primary" onclick={onagain}>{t.x01.playAgain}</button>
-    <button class="button" onclick={onhistory}>{t.x01.history}</button>
+    <button class="button primary" onclick={onagain}>{t.play.playAgain}</button>
+    <HistoryButton class="button" {players} {sheets}>{t.play.history}</HistoryButton>
     <a class="button" href={href('home')}>{t.nav.home}</a>
     <button class="button undo" onclick={onundo}><Icon name="undo" size={20} /> {t.common.undo}</button>
   </div>
@@ -96,7 +100,7 @@
   }
 
   thead th {
-    max-width: 9rem;
+    max-width: min(9rem, 22vw);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -116,6 +120,7 @@
 
   tbody td {
     font-weight: 600;
+    white-space: nowrap;
   }
 
   .actions {

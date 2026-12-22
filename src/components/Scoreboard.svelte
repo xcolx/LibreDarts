@@ -1,39 +1,57 @@
+<script lang="ts" module>
+  export interface ScoreRow {
+    score: string | number;
+    /** Short facts below the name. The last ones are hidden when there is no room. */
+    stats?: string[];
+    /** Small counters before the score, such as won legs. */
+    counts?: { label: string; value: number }[];
+    out?: boolean;
+  }
+</script>
+
 <script lang="ts">
-  import { average, liveRemaining, type X01Config, type X01State } from '../lib/games/x01';
-  import { t } from '../lib/i18n';
+  import type { Snippet } from 'svelte';
   import type { Player } from '../lib/players.svelte';
 
-  let { config, players, state: game }: { config: X01Config; players: Player[]; state: X01State } = $props();
+  interface Props {
+    players: Player[];
+    current: number;
+    rows: ScoreRow[];
+    /** Replaces the content of a row. Gets the index of the player. */
+    row?: Snippet<[number]>;
+  }
+
+  let { players, current, rows, row }: Props = $props();
 
   let list: HTMLUListElement;
   let height = $state(0);
 
   // Keeps the current player in view, also after rotating the device.
   $effect(() => {
-    const row = list.children[game.current] as HTMLElement | undefined;
-    if (row) list.scrollTop = row.offsetTop - (height - row.offsetHeight) / 2;
+    const item = list.children[current] as HTMLElement | undefined;
+    if (item) list.scrollTop = item.offsetTop - (height - item.offsetHeight) / 2;
   });
 </script>
 
 <ul bind:this={list} bind:clientHeight={height}>
   {#each players as player, index (player.id)}
-    {const score = $derived(game.players[index]!)}
-    {const active = $derived(index === game.current)}
-    <li class={{ active }} aria-current={active || undefined}>
-      <div class="who">
-        <strong>{player.name}</strong>
-        <div class="stats">
-          <span>{t.x01.average} {average(score).toFixed(1)}</span>
-          {#if score.lastVisit !== null}<span>{t.x01.last} {score.lastVisit}</span>{/if}
+    {const { score, stats = [], counts = [], out } = $derived(rows[index]!)}
+    {const active = $derived(index === current)}
+    <li class={{ active, out }} aria-current={active || undefined}>
+      {#if row}
+        {@render row(index)}
+      {:else}
+        <div class="who">
+          <strong>{player.name}</strong>
+          <div class="stats">
+            {#each stats as stat, position (position)}<span>{stat}</span>{/each}
+          </div>
         </div>
-      </div>
-      {#if config.sets > 1}
-        <div class="won"><b>{score.sets}</b><span>{t.x01.setsShort}</span></div>
+        {#each counts as count (count.label)}
+          <div class="count"><b>{count.value}</b><span>{count.label}</span></div>
+        {/each}
+        <div class="score">{score}</div>
       {/if}
-      {#if config.legs > 1}
-        <div class="won"><b>{score.legs}</b><span>{t.x01.legsShort}</span></div>
-      {/if}
-      <div class="remaining">{active ? liveRemaining(game) : score.remaining}</div>
     </li>
   {/each}
 </ul>
@@ -68,6 +86,10 @@
     color: var(--ink);
   }
 
+  .out {
+    opacity: 0.5;
+  }
+
   .who {
     flex: 1;
     min-width: 0;
@@ -83,7 +105,7 @@
     font-weight: 600;
   }
 
-  /* One line high, so the last visit disappears when there is no room for it. */
+  /* One line high, so the last facts disappear when there is no room for them. */
   .stats {
     display: flex;
     flex-wrap: wrap;
@@ -94,27 +116,27 @@
   }
 
   .stats,
-  .won span {
+  .count span {
     color: var(--muted);
     font-size: 0.9375rem;
     font-variant-numeric: tabular-nums;
   }
 
-  .won {
+  .count {
     text-align: center;
     line-height: 1.1;
   }
 
-  .won b {
+  .count b {
     display: block;
     font: 700 1.5rem/1 var(--font-display);
   }
 
-  .won span {
+  .count span {
     font-size: 0.8125rem;
   }
 
-  .remaining {
+  .score {
     min-width: 2ch;
     text-align: right;
     font: 700 clamp(2.25rem, min(78cqh, 24cqw), 11rem) / 1 var(--font-display);

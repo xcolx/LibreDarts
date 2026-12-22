@@ -7,13 +7,12 @@
 
 A simple, open source darts tracker. No account, no ads, no tracking.
 
-> **Status:** in early development. x01 is ready to play, practice modes and party games are planned.
-
 ## Features
 
 - **x01** for one or more players, with legs, sets and a history of every round
-- **Practice modes** for playing alone (planned)
-- **Party games** such as Killer and Around the Clock (planned)
+- **Practice modes:** Bob's 27, Checkout training, Score training, Doubles practice and Shanghai
+- **Party games:** Around the Clock, Killer, Cricket, Halve It and High Score
+- **Rules included:** every game explains how it works
 - **Three ways to score:** darts keypad, plain number entry, or tapping a dartboard
 - **Works everywhere:** any screen size, installable, and usable offline
 
@@ -61,6 +60,8 @@ npm test       # test the game rules
 npm run check  # check types
 npm run build  # build into dist/
 ```
+
+To add a game, create it in `src/lib/modes/` and register it in `src/lib/modes/index.ts`. `mode.ts` describes what a game has to provide.
 
 To translate the app, copy `src/lib/i18n/en.ts` and register the new language in `src/lib/i18n/index.ts`.
 

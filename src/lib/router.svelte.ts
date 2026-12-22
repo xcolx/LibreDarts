@@ -1,14 +1,14 @@
-export type Route = 'home' | 'players' | 'x01' | 'play' | 'privacy';
+import { isModeId, type GameId } from './modes';
 
-const ROUTES: Record<string, Route> = {
-  '#/players': 'players',
-  '#/x01': 'x01',
-  '#/play': 'play',
-  '#/privacy': 'privacy',
-};
+/** The setup page of each game has the id of the game as its route. */
+export type Route = 'home' | 'players' | 'play' | 'privacy' | GameId;
 
 // Hash routes need no server configuration and work from any folder.
-const parse = (): Route => ROUTES[location.hash] ?? 'home';
+function parse(): Route {
+  const name = location.hash.replace(/^#\//, '');
+  if (name === 'players' || name === 'play' || name === 'privacy' || name === 'x01' || isModeId(name)) return name;
+  return 'home';
+}
 
 const store = $state<{ route: Route; previous: Route | null }>({ route: parse(), previous: null });
 
