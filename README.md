@@ -7,13 +7,13 @@
 
 A simple, open source darts tracker. No account, no ads, no tracking.
 
-> **Status:** in early development. The features below are planned and not available yet.
+> **Status:** in early development. x01 is ready to play, practice modes and party games are planned.
 
 ## Features
 
-- **x01** for one or more players
-- **Practice modes** for playing alone
-- **Party games** such as Killer and Around the Clock
+- **x01** for one or more players, with legs, sets and a history of every round
+- **Practice modes** for playing alone (planned)
+- **Party games** such as Killer and Around the Clock (planned)
 - **Three ways to score:** darts keypad, plain number entry, or tapping a dartboard
 - **Works everywhere:** any screen size, installable, and usable offline
 
@@ -21,7 +21,7 @@ A simple, open source darts tracker. No account, no ads, no tracking.
 
 LibreDarts has no backend. Players, settings and games are stored only in your browser and are never sent to a server. Clearing your browser data deletes them.
 
-The included web server will not write access logs, so it does not record IP addresses.
+The included web server writes no access logs, so it does not record IP addresses.
 
 ### The hosted version
 
@@ -35,7 +35,18 @@ This never includes your players or games. See the [privacy policy](https://coli
 
 ## Self-hosting
 
-LibreDarts will ship with a single Dockerfile that builds the app and serves it as static files. Instructions follow with the first version.
+You only need Docker:
+
+```bash
+git clone https://github.com/xcolx/LibreDarts.git
+cd LibreDarts
+docker build --pull -t libredarts .
+docker run -d --name libredarts --restart unless-stopped -p 8080:8080 libredarts
+```
+
+Then open <http://localhost:8080>. There is nothing to configure and no data to back up. Rebuild from time to time to get security updates.
+
+Installing the app and using it offline requires HTTPS, for example through a reverse proxy. Everything else works without it.
 
 You are welcome to host and adapt LibreDarts. A mention of the original project is appreciated, but not required.
 
@@ -43,10 +54,20 @@ You are welcome to host and adapt LibreDarts. A mention of the original project 
 
 Svelte 5, TypeScript and Vite, served by nginx.
 
+```bash
+npm install
+npm run dev    # start a local server
+npm test       # test the game rules
+npm run check  # check types
+npm run build  # build into dist/
+```
+
+To translate the app, copy `src/lib/i18n/en.ts` and register the new language in `src/lib/i18n/index.ts`.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE). Created by [Colin Rüegg](https://colinrueegg.com).
+[MIT](LICENSE). Created by [Colin Rüegg](https://colinrueegg.com). The bundled Barlow fonts are licensed under the [SIL Open Font License](public/licenses/barlow-font.txt).

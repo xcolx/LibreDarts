@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 128 128" role="img" aria-label="LibreDarts">
+  <rect x="-14" y="-14" width="128" height="128" rx="28" fill="#e4f0ee"/>
+  <path fill="none" stroke="#17201e" stroke-width="9" stroke-linecap="round" d="M88.01 34.64A41 41 0 1 1 65.36 11.99"/>
+  <path fill="none" stroke="#1f9d61" stroke-width="8" stroke-linecap="round" d="M72.87 47.6A23 23 0 1 1 52.4 27.13"/>
+  <path stroke="#e4572e" stroke-width="7" stroke-linecap="round" d="M50 50L78 22"/>
+  <path fill="#e4572e" stroke="#e4572e" stroke-width="3" stroke-linejoin="round" d="M74 26V14L86 2V14H98L86 26Z"/>
+</svg>
