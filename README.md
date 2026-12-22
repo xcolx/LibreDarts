@@ -1,4 +1,9 @@
-# LibreDarts
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <img src="assets/logo-light.svg" alt="LibreDarts" height="80">
+  </picture>
+</h1>
 
 A simple, open source darts tracker. No account, no ads, no tracking.
 
