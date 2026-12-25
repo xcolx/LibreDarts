@@ -1,3 +1,7 @@
+const ordinals = new Intl.PluralRules('en', { type: 'ordinal' });
+const suffixes: Partial<Record<Intl.LDMLPluralRule, string>> = { one: 'st', two: 'nd', few: 'rd' };
+const ordinal = (value: number) => `${value}${suffixes[ordinals.select(value)] ?? 'th'}`;
+
 export const en = {
   tagline: 'Just score your darts.',
   intro: 'A simple darts tracker with no account, no ads and no tracking.',
@@ -50,6 +54,8 @@ export const en = {
     master: 'Double or treble',
     legs: 'Legs to win',
     sets: 'Sets to win',
+    finishPlaying: 'Finish playing',
+    finishPlayingAbout: 'With three or more players, the others play on for 2nd place, 3rd place and so on.',
     leg: (leg: number) => `Leg ${leg}`,
     setAndLeg: (set: number, leg: number) => `Set ${set}, leg ${leg}`,
     average: 'Avg',
@@ -65,6 +71,9 @@ export const en = {
     wonSet: (name: string) => `${name} wins the set`,
     inDarts: (darts: number) => (darts === 1 ? 'With 1 dart' : `With ${darts} darts`),
     nextLeg: 'Next leg',
+    placed: (name: string, rank: number) => `${name} takes ${ordinal(rank)} place`,
+    playOn: 'Play on',
+    rank: 'Rank',
     statAverage: '3-dart average',
     statBestVisit: 'Best visit',
     statBestFinish: 'Best finish',
@@ -115,6 +124,7 @@ export const en = {
         'If you go below zero, are left with 1, or reach zero without the required double, you are bust. The turn ends and your score goes back to what it was.',
         '“Start on” and “Finish on” set whether the first and last dart need to be a double.',
         'Win the chosen number of legs to win a set, and the chosen number of sets to win the match.',
+        'With “Finish playing”, the match goes on after someone has won. Players who are done are skipped, and the others play for the remaining places.',
       ],
     },
     bobs27: {

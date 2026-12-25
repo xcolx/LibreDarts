@@ -26,7 +26,8 @@ export function isX01Config(value: unknown): value is X01Config {
     isObject(value) &&
     ['start', 'legs', 'sets'].every((key) => Number.isInteger(value[key]) && (value[key] as number) > 0) &&
     ['straight', 'double'].includes(value.inRule as string) &&
-    ['straight', 'double', 'master'].includes(value.outRule as string)
+    ['straight', 'double', 'master'].includes(value.outRule as string) &&
+    ['undefined', 'boolean'].includes(typeof value.finishPlaying)
   );
 }
 

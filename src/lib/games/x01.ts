@@ -11,6 +11,8 @@ export interface X01Config {
   legs: number;
   /** Sets needed to win the match. */
   sets: number;
+  /** The others play on for the remaining places once someone has won. Missing in older saved games. */
+  finishPlaying?: boolean;
 }
 
 /**
@@ -50,7 +52,8 @@ export interface X01Visit {
 
 export type X01Event =
   | { type: 'bust'; player: number }
-  | { type: 'leg' | 'set' | 'match'; player: number; darts: number };
+  /** `place` means that the player is done, but the others play on. */
+  | { type: 'leg' | 'set' | 'place' | 'match'; player: number; darts: number };
 
 export interface X01State {
   players: X01PlayerState[];
@@ -65,6 +68,9 @@ export interface X01State {
   /** All completed visits of the match, oldest first. */
   history: X01Visit[];
   winner: number | null;
+  /** Players who are done, best first. Only complete when playing for all places. */
+  ranking: number[];
+  finished: boolean;
   /** What the most recent input caused, if anything notable. */
   event: X01Event | null;
 }
@@ -97,6 +103,8 @@ export function createState(config: X01Config, playerCount: number): X01State {
     visit: [],
     history: [],
     winner: null,
+    ranking: [],
+    finished: false,
     event: null,
   };
 }
@@ -150,7 +158,7 @@ function isBust(rest: number, rule: OutRule): boolean {
 }
 
 function apply(state: X01State, config: X01Config, input: Input): void {
-  if (state.winner !== null) return;
+  if (state.finished) return;
   state.event = null;
   const player = state.players[state.current]!;
 
@@ -195,10 +203,17 @@ function recordVisit(state: X01State, points: number, darts: number, bust: boole
   state.visit = [];
 }
 
+/** The given player, or the next one who is still playing. */
+function firstPlaying(state: X01State, player: number): number {
+  let index = player % state.players.length;
+  while (state.ranking.includes(index)) index = (index + 1) % state.players.length;
+  return index;
+}
+
 function endVisit(state: X01State, points: number, darts: number, bust: boolean): void {
   recordVisit(state, points, darts, bust);
   if (bust) state.event = { type: 'bust', player: state.current };
-  state.current = (state.current + 1) % state.players.length;
+  state.current = firstPlaying(state, state.current + 1);
 }
 
 function winLeg(state: X01State, config: X01Config, points: number, darts: number): void {
@@ -213,7 +228,17 @@ function winLeg(state: X01State, config: X01Config, points: number, darts: numbe
   if (wonSet) player.sets++;
 
   if (player.sets >= config.sets) {
-    state.winner = index;
+    state.winner ??= index;
+    state.ranking.push(index);
+    const others = state.players.flatMap((_, other) => (state.ranking.includes(other) ? [] : [other]));
+    if (config.finishPlaying && others.length > 1) {
+      // The leg goes on without this player.
+      state.event = { type: 'place', player: index, darts: legDarts };
+      state.current = firstPlaying(state, index + 1);
+      return;
+    }
+    if (config.finishPlaying) state.ranking.push(...others);
+    state.finished = true;
     state.event = { type: 'match', player: index, darts: legDarts };
     return;
   }
@@ -226,9 +251,10 @@ function winLeg(state: X01State, config: X01Config, points: number, darts: numbe
     state.legIndex++;
   }
   // The first throw rotates every leg, and every set is opened by the next player.
-  state.starter = (state.setIndex + state.legIndex) % state.players.length;
+  state.starter = firstPlaying(state, state.setIndex + state.legIndex);
   state.current = state.starter;
-  for (const each of state.players) {
+  for (const [other, each] of state.players.entries()) {
+    if (state.ranking.includes(other)) continue;
     if (wonSet) each.legs = 0;
     each.remaining = config.start;
     each.isIn = config.inRule === 'straight';

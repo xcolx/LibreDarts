@@ -15,7 +15,7 @@
   const config = $derived(match.config);
   const game = $derived(replay(config, match.players.length, match.inputs));
 
-  /** Leg or set that was just won and is waiting to be confirmed. */
+  /** Leg, set or place that was just won and is waiting to be confirmed. */
   let won = $state<Exclude<X01Event, { type: 'bust' }> | null>(null);
   /** Finishing total that still needs the number of darts. */
   let finish = $state<{ points: number; minDarts: number } | null>(null);
@@ -41,6 +41,7 @@
         ...(player.lastVisit === null ? [] : [`${t.x01.last} ${player.lastVisit}`]),
       ],
       counts: [
+        ...(game.ranking.includes(index) ? [{ label: t.x01.rank, value: rankOf(index) }] : []),
         ...(config.sets > 1 ? [{ label: t.x01.setsShort, value: player.sets }] : []),
         ...(config.legs > 1 ? [{ label: t.x01.legsShort, value: player.legs }] : []),
       ],
@@ -48,6 +49,7 @@
   );
 
   const results = $derived([
+    ...(game.ranking.length > 1 ? [{ label: t.x01.rank, values: game.players.map((_, index) => rankOf(index)) }] : []),
     ...(config.sets > 1 ? [{ label: t.x01.setsShort, values: game.players.map((p) => p.sets) }] : []),
     ...(config.sets === 1 && config.legs > 1 ? [{ label: t.x01.legsShort, values: game.players.map((p) => p.legs) }] : []),
     { label: t.x01.statAverage, values: game.players.map((p) => average(p).toFixed(1)) },
@@ -69,10 +71,23 @@
       return {
         title: legName(visits[0]!),
         columns: columns.map((column) => column.map((visit) => (visit.bust ? t.x01.bustShort : visit.points))),
-        footer: { label: t.x01.rest, values: columns.map((column) => column.at(-1)?.remaining ?? config.start) },
+        footer: {
+          label: t.x01.rest,
+          values: columns.map((column, player) => column.at(-1)?.remaining ?? (wasDone(player, visits[0]!) ? 0 : config.start)),
+        },
       };
     });
   });
+
+  function rankOf(player: number): number {
+    return game.ranking.indexOf(player) + 1;
+  }
+
+  /** Whether the player had already finished the match before this visit. */
+  function wasDone(player: number, visit: X01Visit): boolean {
+    const later = game.history.slice(game.history.indexOf(visit));
+    return game.ranking.includes(player) && !later.some((each) => each.player === player);
+  }
 
   function legName({ setIndex, legIndex }: { setIndex: number; legIndex: number }): string {
     if (config.sets > 1) return t.x01.setAndLeg(setIndex + 1, legIndex + 1);
@@ -82,7 +97,7 @@
   function afterInput() {
     error = '';
     typed = '';
-    won = game.event?.type === 'leg' || game.event?.type === 'set' ? game.event : null;
+    won = game.event && game.event.type !== 'bust' && !game.finished ? game.event : null;
   }
 
   function onthrow(dart: Dart) {
@@ -110,10 +125,10 @@
   }
 </script>
 
-{#if game.winner !== null}
+{#if game.finished}
   <Result
     players={match.players}
-    winners={[game.winner]}
+    winners={game.ranking.slice(0, 1)}
     rows={results}
     {sheets}
     onagain={() => store.startX01(config, match.players)}
@@ -147,13 +162,22 @@
 
   {#if won}
     {const name = $derived(match.players[won.player]!.name)}
+    {const rank = $derived(rankOf(won.player))}
     <Dialog
-      title={won.type === 'set' ? t.x01.wonSet(name) : t.x01.wonLeg(name)}
+      title={won.type === 'place'
+        ? rank === 1
+          ? t.play.won(name)
+          : t.x01.placed(name, rank)
+        : won.type === 'set'
+          ? t.x01.wonSet(name)
+          : t.x01.wonLeg(name)}
       text={t.x01.inDarts(won.darts)}
       onclose={() => (won = null)}
     >
       <button class="button" onclick={onundo}>{t.common.undo}</button>
-      <button class="button primary" onclick={() => (won = null)}>{t.x01.nextLeg}</button>
+      <button class="button primary" onclick={() => (won = null)}>
+        {won.type === 'place' ? t.x01.playOn : t.x01.nextLeg}
+      </button>
     </Dialog>
   {:else if finish}
     {const { points, minDarts } = $derived(finish)}

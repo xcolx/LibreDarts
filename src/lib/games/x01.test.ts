@@ -82,6 +82,47 @@ describe('x01', () => {
     expect(run({ start: 40 }, 2, [dart(20, 2), dart(20)]).players[1]!.darts).toBe(0);
   });
 
+  describe('with finish playing', () => {
+    const out = dart(20, 2);
+
+    it('plays on for the other places and skips players who are done', () => {
+      const config = { start: 40, finishPlaying: true };
+      const first = run(config, 4, [total(0), out]);
+      expect(first).toMatchObject({ winner: 1, ranking: [1], finished: false, current: 2 });
+      expect(first.event).toEqual({ type: 'place', player: 1, darts: 1 });
+      expect(first.players[1]!.remaining).toBe(0);
+      expect(run(config, 4, [total(0), out, total(0), total(0), total(0)]).current).toBe(2);
+
+      const last = run(config, 4, [total(0), out, total(0), out, total(0), out]);
+      expect(last).toMatchObject({ winner: 1, ranking: [1, 3, 2, 0], finished: true });
+    });
+
+    it('ends right away when only one player is left', () => {
+      expect(run({ start: 40, finishPlaying: true }, 2, [out])).toMatchObject({ ranking: [0, 1], finished: true });
+      expect(run({ start: 40, finishPlaying: true }, 1, [out])).toMatchObject({ ranking: [0], finished: true });
+    });
+
+    it('ends with the winner when it is off', () => {
+      expect(run({ start: 40 }, 3, [out])).toMatchObject({ winner: 0, ranking: [0], finished: true });
+    });
+
+    it('leaves players who are done out of further legs', () => {
+      const config = { start: 40, legs: 2, finishPlaying: true };
+      // Player 0 wins two legs, then player 1 wins the rest of the second leg.
+      const state = run(config, 3, [out, total(0), total(0), out, out]);
+      expect(state).toMatchObject({ ranking: [0], finished: false, legIndex: 2, starter: 2, current: 2 });
+      expect(state.players.map(({ remaining, legs }) => [remaining, legs])).toEqual([[0, 2], [40, 1], [40, 0]]);
+
+      // The fourth leg would be opened by player 0.
+      const next = run(config, 3, [out, total(0), total(0), out, out, out]);
+      expect(next).toMatchObject({ legIndex: 3, starter: 1, current: 1, finished: false });
+      expect(run(config, 3, [out, total(0), total(0), out, out, out, out])).toMatchObject({
+        ranking: [0, 1, 2],
+        finished: true,
+      });
+    });
+  });
+
   it('lets a visit total replace darts already entered', () => {
     const state = run({}, 2, [dart(20), total(100)]);
     expect(state.players[0]).toMatchObject({ remaining: 401, darts: 3 });

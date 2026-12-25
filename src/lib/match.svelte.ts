@@ -44,7 +44,7 @@ function isMatch(value: unknown): value is Match {
 
 function isFinished(match: Match): boolean {
   const { players, inputs } = match;
-  if (match.game === 'x01') return replay(match.config, players.length, inputs).winner !== null;
+  if (match.game === 'x01') return replay(match.config, players.length, inputs).finished;
   return replayMode(modes[match.game], match.config, players.length, inputs).finished;
 }
 

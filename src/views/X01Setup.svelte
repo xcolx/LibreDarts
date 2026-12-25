@@ -2,6 +2,7 @@
   import Choice from '../components/Choice.svelte';
   import SetupPage from '../components/SetupPage.svelte';
   import Stepper from '../components/Stepper.svelte';
+  import Switch from '../components/Switch.svelte';
   import { t } from '../lib/i18n';
   import { match } from '../lib/match.svelte';
   import { settings } from '../lib/settings.svelte';
@@ -33,6 +34,11 @@
       <Stepper label={t.x01.legs} bind:value={settings.x01.legs} />
       <Stepper label={t.x01.sets} bind:value={settings.x01.sets} />
     </div>
+    <Switch
+      label={t.x01.finishPlaying}
+      about={t.x01.finishPlayingAbout}
+      bind:value={() => !!settings.x01.finishPlaying, (value) => (settings.x01.finishPlaying = value)}
+    />
   {/snippet}
 </SetupPage>
 
