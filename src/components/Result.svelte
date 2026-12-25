@@ -14,10 +14,12 @@
     rows: ResultRow[];
     sheets: Sheet[];
     onagain: () => void;
+    /** Offers to play on for the remaining places. */
+    onfinishplaying?: () => void;
     onundo: () => void;
   }
 
-  let { players, winners, rows, sheets, onagain, onundo }: Props = $props();
+  let { players, winners, rows, sheets, onagain, onfinishplaying, onundo }: Props = $props();
 
   const names = $derived(winners.map((index) => players[index]!.name));
   const title = $derived(
@@ -58,6 +60,9 @@
 
   <div class="actions">
     <button class="button primary" onclick={onagain}>{t.play.playAgain}</button>
+    {#if onfinishplaying}
+      <button class="button" onclick={onfinishplaying}>{t.x01.finishPlaying}</button>
+    {/if}
     <HistoryButton class="button" {players} {sheets}>{t.play.history}</HistoryButton>
     <a class="button" href={href('home')}>{t.nav.home}</a>
     <button class="button undo" onclick={onundo}><Icon name="undo" size={20} /> {t.common.undo}</button>

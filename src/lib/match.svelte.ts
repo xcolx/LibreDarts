@@ -82,6 +82,13 @@ export const match = {
     save('match', store.match);
   },
 
+  /** Lets the others play on after an x01 match was won without this option. */
+  finishPlaying(): void {
+    if (store.match?.game !== 'x01') return;
+    store.match.config.finishPlaying = true;
+    save('match', store.match);
+  },
+
   discard(): void {
     store.match = null;
     save('match', null);

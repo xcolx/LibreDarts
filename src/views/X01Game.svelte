@@ -132,6 +132,7 @@
     rows={results}
     {sheets}
     onagain={() => store.startX01(config, match.players)}
+    onfinishplaying={!config.finishPlaying && match.players.length > 2 ? store.finishPlaying : undefined}
     {onundo}
   />
 {:else}
