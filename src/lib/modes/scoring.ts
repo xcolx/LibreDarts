@@ -37,6 +37,7 @@ function createScoringMode(group: 'practice' | 'party'): Mode<ScoringConfig, Sco
     }),
 
     apply(state, config, input) {
+      if (input.type === 'player') return;
       if (input.type === 'dart') {
         state.visit.push(input.dart);
         if (state.visit.length < 3) return;

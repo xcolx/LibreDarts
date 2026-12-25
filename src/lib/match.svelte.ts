@@ -26,7 +26,11 @@ export type Match = X01Match | ModeMatch;
 
 function isInput(value: unknown): value is Input {
   if (!isObject(value)) return false;
-  return value.type === 'total' || (value.type === 'dart' && isObject(value.dart));
+  return (
+    value.type === 'total' ||
+    (value.type === 'dart' && isObject(value.dart)) ||
+    (value.type === 'player' && typeof value.player === 'number')
+  );
 }
 
 function isMatch(value: unknown): value is Match {

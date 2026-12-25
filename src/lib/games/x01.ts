@@ -22,7 +22,9 @@ export interface X01Config {
 export type Input =
   | { type: 'dart'; dart: Dart }
   /** Total of a whole visit. `darts` is how many were thrown, below 3 only when finishing. */
-  | { type: 'total'; points: number; darts: number; bust?: boolean };
+  | { type: 'total'; points: number; darts: number; bust?: boolean }
+  /** Answer to a question some modes ask, such as who is out. Not used in x01. */
+  | { type: 'player'; player: number };
 
 export interface X01PlayerState {
   remaining: number;
@@ -158,7 +160,7 @@ function isBust(rest: number, rule: OutRule): boolean {
 }
 
 function apply(state: X01State, config: X01Config, input: Input): void {
-  if (state.finished) return;
+  if (state.finished || input.type === 'player') return;
   state.event = null;
   const player = state.players[state.current]!;
 

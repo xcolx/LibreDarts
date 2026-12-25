@@ -4,7 +4,7 @@
     title?: string;
     columns: (string | number)[][];
     /** Last row, such as what is left. */
-    footer: { label: string; values: (string | number)[] };
+    footer?: { label: string; values: (string | number)[] };
   }
 </script>
 
@@ -34,12 +34,14 @@
         </tr>
       {/each}
     </tbody>
-    <tfoot>
-      <tr>
-        <th scope="row">{sheet.footer.label}</th>
-        {#each sheet.footer.values as value, player (player)}<td>{value}</td>{/each}
-      </tr>
-    </tfoot>
+    {#if sheet.footer}
+      <tfoot>
+        <tr>
+          <th scope="row">{sheet.footer.label}</th>
+          {#each sheet.footer.values as value, player (player)}<td>{value}</td>{/each}
+        </tr>
+      </tfoot>
+    {/if}
   </table>
 {:else}
   <p>{t.play.historyEmpty}</p>

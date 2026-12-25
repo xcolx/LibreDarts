@@ -5,14 +5,18 @@ import { cricket } from './cricket';
 import { doublesPractice } from './doubles-practice';
 import { halveIt } from './halve-it';
 import { killer } from './killer';
+import { knockback } from './knockback';
 import type { Mode } from './mode';
+import { oneTwentyOne } from './one-twenty-one';
 import { highScore, scoreTraining } from './scoring';
 import { shanghai } from './shanghai';
+import { suddenDeath } from './sudden-death';
 
 /** All modes besides x01, in the order of the home screen. The names and rules are in the language files. */
 const registry = {
   bobs27,
   checkoutTraining,
+  oneTwentyOne,
   scoreTraining,
   doublesPractice,
   shanghai,
@@ -20,6 +24,8 @@ const registry = {
   killer,
   cricket,
   halveIt,
+  knockback,
+  suddenDeath,
   highScore,
 };
 

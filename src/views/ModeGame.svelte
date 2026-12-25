@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Dialog from '../components/Dialog.svelte';
   import type { Sheet } from '../components/History.svelte';
   import PlayLayout from '../components/PlayLayout.svelte';
   import Result from '../components/Result.svelte';
@@ -17,7 +18,14 @@
   const display = $derived(mode.display(game, match.config));
   const sheets = $derived<Sheet[]>(
     game.log.some((visits: unknown[]) => visits.length)
-      ? [{ columns: game.log, footer: { label: t.play.score, values: display.players.map(({ score }) => score) } }]
+      ? [
+          {
+            columns: game.log,
+            footer: display.roundScores
+              ? undefined
+              : { label: t.play.score, values: display.players.map(({ score }) => score) },
+          },
+        ]
       : [],
   );
 
@@ -64,6 +72,7 @@
     }}
     onenter={mode.acceptsTotal ? onenter : undefined}
     bind:typed
+    paused={!!display.question}
   >
     {#snippet visit()}
       <VisitBar
@@ -84,4 +93,16 @@
       {/if}
     {/snippet}
   </PlayLayout>
+
+  {#if display.question}
+    {const { title, text, players } = $derived(display.question)}
+    <Dialog {title} {text} onclose={onundo}>
+      <button class="button" onclick={onundo}>{t.common.undo}</button>
+      {#each players as player (player)}
+        <button class="button primary" onclick={() => store.add({ type: 'player', player })}>
+          {match.players[player]!.name}
+        </button>
+      {/each}
+    </Dialog>
+  {/if}
 {/if}

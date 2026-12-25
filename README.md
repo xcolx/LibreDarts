@@ -10,8 +10,8 @@ A simple, open source darts tracker. No account, no ads, no tracking.
 ## Features
 
 - **x01** for one or more players, with legs, sets and a history of every round
-- **Practice modes:** Bob's 27, Checkout training, Score training, Doubles practice and Shanghai
-- **Party games:** Around the Clock, Killer, Cricket, Halve It and High Score
+- **Practice modes:** Bob's 27, Checkout training, 121, Score training, Doubles practice and Shanghai
+- **Party games:** Around the Clock, Killer, Cricket, Halve It, Knockback, Sudden Death and High Score
 - **Rules included:** every game explains how it works
 - **Three ways to score:** darts keypad, plain number entry, or tapping a dartboard
 - **Works everywhere:** any screen size, installable, and usable offline

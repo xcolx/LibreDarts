@@ -49,6 +49,10 @@ export interface Display {
   /** Explains the value, such as "Aim at". Not needed for points. */
   valueLabel?: string;
   marks?: Mark[];
+  /** Asks to pick one of these players before the game goes on. The answer is an input of type `player`. */
+  question?: { title: string; text: string; players: number[] };
+  /** The scores only count for the current round, so the history shows no total. */
+  roundScores?: boolean;
   players: {
     score: string | number;
     /** Short facts below the name. */
