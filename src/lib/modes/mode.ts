@@ -146,11 +146,12 @@ export function percent(part: number, whole: number): string {
   return whole === 0 ? '–' : `${Math.round((part / whole) * 100)}%`;
 }
 
-/** Whether saved settings still have the same fields and types as the defaults. */
+/** Whether saved settings have the same types as the defaults. Settings added since then may be missing. */
 export function isConfigOf(defaults: Config, value: unknown): value is Config {
   if (typeof value !== 'object' || value === null) return false;
   return Object.entries(defaults).every(([key, expected]) => {
     const actual = (value as Config)[key];
+    if (actual === undefined) return true;
     if (Array.isArray(expected)) return Array.isArray(actual) && actual.every((item) => typeof item === 'number');
     return typeof actual === typeof expected;
   });

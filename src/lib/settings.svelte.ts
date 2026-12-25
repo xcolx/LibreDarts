@@ -52,5 +52,5 @@ export function saveSettings(): void {
 export function modeConfig(id: ModeId): Config {
   const { defaults } = modes[id];
   const saved = $state.snapshot(settings.modes[id]);
-  return isConfigOf(defaults, saved) ? saved : structuredClone(defaults);
+  return { ...structuredClone(defaults), ...(isConfigOf(defaults, saved) ? saved : {}) };
 }

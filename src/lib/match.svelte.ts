@@ -48,9 +48,14 @@ function isFinished(match: Match): boolean {
   return replayMode(modes[match.game], match.config, players.length, inputs).finished;
 }
 
-const store = $state<{ match: Match | null }>({
-  match: load<Match | null>('match', null, (value): value is Match | null => value === null || isMatch(value)),
-});
+function loadMatch(): Match | null {
+  const match = load<Match | null>('match', null, (value): value is Match | null => value === null || isMatch(value));
+  if (!match || match.game === 'x01') return match;
+  // Games saved before a setting was added go on with its default.
+  return { ...match, config: { ...modes[match.game].defaults, ...match.config } };
+}
+
+const store = $state<{ match: Match | null }>({ match: loadMatch() });
 
 function start(match: Match): void {
   store.match = match;

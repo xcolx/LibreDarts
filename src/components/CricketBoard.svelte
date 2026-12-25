@@ -1,9 +1,11 @@
 <script lang="ts">
   import { t } from '../lib/i18n';
-  import { TARGETS, type CricketConfig, type CricketState } from '../lib/modes/cricket';
+  import { targetsOf, type CricketConfig, type CricketState } from '../lib/modes/cricket';
   import type { Player } from '../lib/players.svelte';
 
-  let { game, players }: { game: CricketState; config: CricketConfig; players: Player[] } = $props();
+  let { game, config, players }: { game: CricketState; config: CricketConfig; players: Player[] } = $props();
+
+  const targets = $derived(targetsOf(config));
 
   let board: HTMLDivElement;
   let width = $state(0);
@@ -18,8 +20,8 @@
     board.scrollTop = upright ? 0 : rows[game.current]!.offsetTop - rows[0]!.offsetTop;
   });
 
-  const name = (target: number) => (TARGETS[target] === 25 ? t.input.bull : TARGETS[target]);
-  const isDone = (target: number) => game.marks.every((marks) => marks[target] === 3);
+  const name = (target: number) => (targets[target] === 25 ? t.input.bull : targets[target]);
+  const isDone = (target: number) => game.marks.every((marks) => marks[target]! >= config.hits);
 </script>
 
 {#snippet who(player: number)}
@@ -29,13 +31,14 @@
 
 {#snippet sign(player: number, target: number)}
   {const marks = $derived(game.marks[player]![target]!)}
+  {const closed = $derived(marks >= config.hits)}
   <td class={{ active: player === game.current, done: isDone(target) }}>
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      {#if marks >= 1}<path d="M18 6 6 18" />{/if}
-      {#if marks >= 2}<path d="m6 6 12 12" />{/if}
-      {#if marks >= 3}<circle cx="12" cy="12" r="10.5" />{/if}
+      {#if closed || marks >= 1}<path d="M18 6 6 18" />{/if}
+      {#if closed || marks >= 2}<path d="m6 6 12 12" />{/if}
+      {#if closed}<circle cx="12" cy="12" r="10.5" />{/if}
     </svg>
-    <span class="sr-only">{t.modes.cricket.marks(marks)}</span>
+    <span class="sr-only">{t.modes.cricket.marks(marks, config.hits)}</span>
   </td>
 {/snippet}
 
@@ -49,7 +52,7 @@
             <th class={{ who: true, active: index === game.current }} scope="col">{@render who(index)}</th>
           {/each}
         {:else}
-          {#each TARGETS as target, index (target)}
+          {#each targets as target, index (target)}
             <th class={{ done: isDone(index) }} scope="col">{name(index)}</th>
           {/each}
         {/if}
@@ -57,7 +60,7 @@
     </thead>
     <tbody>
       {#if upright}
-        {#each TARGETS as target, index (target)}
+        {#each targets as target, index (target)}
           <tr>
             <th class={{ done: isDone(index) }} scope="row">{name(index)}</th>
             {#each players as player, column (player.id)}{@render sign(column, index)}{/each}
@@ -67,7 +70,7 @@
         {#each players as player, index (player.id)}
           <tr aria-current={index === game.current || undefined}>
             <th class={{ who: true, active: index === game.current }} scope="row">{@render who(index)}</th>
-            {#each TARGETS as target, column (target)}{@render sign(index, column)}{/each}
+            {#each targets as target, column (target)}{@render sign(index, column)}{/each}
           </tr>
         {/each}
       {/if}
